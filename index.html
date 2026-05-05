@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeshLink — Surveillance Mesh Documentation</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVIGATION / PROGRESS BAR
+  ============================================================ -->
+  <nav id="main-nav">
+    <div class="nav-brand">
+      <span class="nav-logo">⬡</span>
+      <span class="nav-title">Radio Mesh</span>
+    </div>
+    <div class="nav-sections">
+      <a href="#section-intro"        class="nav-dot" data-label="Introduction"      data-num="01"></a>
+      <a href="#section-lora"         class="nav-dot" data-label="Camera Data"       data-num="02"></a>
+      <a href="#section-mesh"         class="nav-dot" data-label="Relay Routing"      data-num="03"></a>
+      <a href="#section-applications" class="nav-dot" data-label="Surveillance Flow" data-num="04"></a>
+      <a href="#section-impl"         class="nav-dot" data-label="Implementation"    data-num="05"></a>
+      <a href="#section-impact"       class="nav-dot" data-label="Accountability"    data-num="06"></a>
+    </div>
+    <div class="nav-progress-wrap">
+      <div id="nav-progress-bar"></div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO / COVER
+  ============================================================ -->
+  <header id="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <span class="tag">Surveillance Documentation</span>
+        <span class="tag">Camera Mesh Network</span>
+        <span class="tag">Accountability Pipeline</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="hero-title-line">Camera Mesh Networks</span>
+        <span class="hero-title-line accent">for Surveillance Accountability</span>
+      </h1>
+      <p class="hero-subtitle">
+        A focused guide to deploying camera nodes that detect events locally,
+        relay compact incident data through a LoRa mesh, and sync to a central
+        processing point for review, reporting, and accountability.
+      </p>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <span class="meta-label">Camera Node</span>
+          <span class="meta-value">ESP32 + Camera + LoRa</span>
+        </div>
+        <div class="hero-meta-divider"></div>
+        <div class="hero-meta-item">
+          <span class="meta-label">Event Payload</span>
+          <span class="meta-value">~200-500B per alert</span>
+        </div>
+        <div class="hero-meta-divider"></div>
+        <div class="hero-meta-item">
+          <span class="meta-label">Relay Distance</span>
+          <span class="meta-value">Up to 15 km LOS</span>
+        </div>
+        <div class="hero-meta-divider"></div>
+        <div class="hero-meta-item">
+          <span class="meta-label">Central Sync</span>
+          <span class="meta-value">Store-and-forward gateway</span>
+        </div>
+      </div>
+      <a href="#section-intro" class="hero-cta">View Surveillance Workflow <span class="cta-arrow">↓</span></a>
+    </div>
+    <div class="hero-scroll-hint">scroll</div>
+  </header>
+
+  <!-- ============================================================
+       SECTION 01 — INTRODUCTION
+  ============================================================ -->
+  <section id="section-intro" class="section" data-section="01">
+    <div class="section-header">
+      <div class="section-number">01</div>
+      <div class="section-label">Introduction</div>
+    </div>
+    <div class="section-inner">
+      <div class="section-title-block">
+        <h2>Surveillance Without <em>Continuous Internet</em></h2>
+        <p class="section-lead">
+          This documentation is specifically about camera surveillance and accountability.
+          Camera nodes collect observations on site, convert them into event records,
+          and transmit those records through the mesh to a central processing point.
+        </p>
+      </div>
+
+      <!-- Cards row -->
+      <div class="card-row" id="intro-cards">
+
+        <div class="card card-highlight" data-animate="fade-up" data-delay="0">
+          <div class="card-icon">📡</div>
+          <h3>Camera-First Data Collection</h3>
+          <p>
+            Each node uses a local camera feed to detect relevant events such as intrusions,
+            perimeter breaches, and unauthorized access. Detection happens at the node,
+            so monitoring continues even when there is no internet.
+          </p>
+        </div>
+
+        <div class="card" data-animate="fade-up" data-delay="100">
+          <div class="card-icon">⚡</div>
+          <h3>Send Events, Not Video</h3>
+          <p>
+            The system does not stream raw video across LoRa. Instead, each camera node sends
+            short event messages with time, location, event type, and confidence score.
+            This keeps transmission lightweight and reliable.
+          </p>
+        </div>
+
+        <div class="card" data-animate="fade-up" data-delay="200">
+          <div class="card-icon">🔁</div>
+          <h3>Built-In Accountability</h3>
+          <p>
+            Every incident is logged with identifiers, timestamps, and route metadata.
+            This creates an auditable trail that can be reviewed at the central point
+            for investigations, escalation decisions, and compliance reporting.
+          </p>
+        </div>
+
+      </div>
+
+      <!-- Analogy callout -->
+      <div class="callout" data-animate="fade-up">
+        <div class="callout-icon">💡</div>
+        <div class="callout-body">
+          <strong>Operational model:</strong> Think of each camera as a checkpoint guard.
+          When it observes something important, it writes a short incident report and passes it
+          to the next checkpoint until the report reaches the command post.
+        </div>
+      </div>
+
+      <!-- What we're building -->
+      <div class="two-col" data-animate="fade-up">
+        <div class="two-col-text">
+          <h3>End-to-End Surveillance Flow</h3>
+          <p>
+            Camera nodes detect events locally, package each event as a compact record,
+            and relay records across nearby nodes. This keeps surveillance active across
+            wide areas without depending on continuous internet access.
+          </p>
+          <p>
+            A designated <strong>gateway node</strong> forwards accumulated records to the
+            central processing point when backhaul is available. Central systems then
+            correlate incidents, generate summaries, and preserve an accountability archive.
+          </p>
+        </div>
+        <div class="two-col-visual">
+          <!-- SVG network diagram (inline, from diagram.js) -->
+          <div id="intro-network-diagram"></div>
+        </div>
+      </div>
+
+      <!-- Key terms -->
+      <div class="glossary-strip" data-animate="fade-up">
+        <div class="glossary-title">Surveillance Terms Used Here</div>
+        <div class="glossary-grid">
+          <div class="glossary-item"><span class="gterm">Camera Node</span><span class="gdef">A field unit that captures video, detects events, and transmits compact alerts</span></div>
+          <div class="glossary-item"><span class="gterm">LoRa Link</span><span class="gdef">Low-power radio channel used to relay alerts between nodes</span></div>
+          <div class="glossary-item"><span class="gterm">Mesh Relay</span><span class="gdef">Forwarding event records through multiple nodes to reach the gateway</span></div>
+          <div class="glossary-item"><span class="gterm">Gateway Node</span><span class="gdef">The node that syncs mesh records to the central processing point</span></div>
+          <div class="glossary-item"><span class="gterm">Incident Record</span><span class="gdef">A structured event entry with timestamp, source node, and event type</span></div>
+          <div class="glossary-item"><span class="gterm">Audit Trail</span><span class="gdef">Chronological history of incidents and handling actions for accountability</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 02 — LORA TECHNOLOGY
+  ============================================================ -->
+  <section id="section-lora" class="section section-dark" data-section="02">
+    <div class="section-header">
+      <div class="section-number">02</div>
+      <div class="section-label">Camera Data Over LoRa</div>
+    </div>
+    <div class="section-inner">
+
+      <div class="section-title-block">
+        <h2>How Camera Events Reach the <em>Central Processing Point</em></h2>
+        <p class="section-lead">
+          For this use case, LoRa is used to move small surveillance event records,
+          not video streams. Camera nodes detect locally and transmit short structured
+          messages that can travel long distances at low power.
+        </p>
+      </div>
+
+      <!-- How radio works -->
+      <div class="explainer-block" data-animate="fade-up">
+        <h3>Why We Do Not Send Raw Video</h3>
+        <p>
+          LoRa bandwidth is designed for small records, not continuous media.
+          Sending full video would quickly overwhelm the link and battery budget.
+        </p>
+        <p>
+          This documentation uses a strict model: detect locally, send event summaries,
+          and synchronize to the central processing point for investigation and reporting.
+        </p>
+        <div class="modulation-cards">
+          <div class="mod-card">
+            <div class="mod-label">Raw Video Streaming (Not Feasible)</div>
+            <div class="mod-desc">Too much data for low-power long-range links. Not used in this architecture.</div>
+            <div class="mod-wave" id="wave-am"></div>
+          </div>
+          <div class="mod-card">
+            <div class="mod-label">Image Bursts (Limited)</div>
+            <div class="mod-desc">Possible occasionally, but still heavy. Reserved for exceptional evidence requests.</div>
+            <div class="mod-wave" id="wave-fm"></div>
+          </div>
+          <div class="mod-card mod-card-highlight">
+            <div class="mod-label">Event Metadata (Recommended)</div>
+            <div class="mod-desc">Short alert records with event type, time, location, and confidence. Reliable and efficient over mesh.</div>
+            <div class="mod-wave" id="wave-lora"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chirp explained -->
+      <div class="two-col invert" data-animate="fade-up">
+        <div class="two-col-visual">
+          <div id="chirp-diagram"></div>
+        </div>
+        <div class="two-col-text">
+          <h3>What Each Camera Sends</h3>
+          <p>
+            Each camera node sends compact event records instead of video.
+            A typical record includes node ID, timestamp, event type,
+            confidence score, and a short evidence reference.
+          </p>
+          <p>
+            This keeps links stable, reduces power use, and ensures the central
+            processing point receives the exact information needed for accountability,
+            even under intermittent connectivity.
+          </p>
+          <div class="stat-row">
+            <div class="stat">
+              <span class="stat-num">200-500</span>
+              <span class="stat-unit">B</span>
+              <span class="stat-desc">Typical event size</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">&lt;1</span>
+              <span class="stat-unit">s</span>
+              <span class="stat-desc">Air-time per alert</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">15</span>
+              <span class="stat-unit">km</span>
+              <span class="stat-desc">Relay reach (line of sight)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Spreading Factor -->
+      <div class="explainer-block" data-animate="fade-up">
+        <h3>Range Profile for Surveillance Chains</h3>
+        <p>
+          LoRa introduces a tunable parameter called the <strong>Spreading Factor (SF)</strong>,
+          numbered SF7 through SF12. It controls how many "chips" (chirp symbols) are used
+          to represent each bit of data.
+        </p>
+        <div class="sf-table-wrap">
+          <table class="sf-table">
+            <thead>
+              <tr>
+                <th>Spreading Factor</th>
+                <th>Range</th>
+                <th>Data Rate</th>
+                <th>Battery Life</th>
+                <th>Best Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="sf-badge sf-7">SF7</span></td>
+                <td>~2 km</td>
+                <td>~5.5 kbps</td>
+                <td>Good</td>
+                <td>Dense urban, short range, frequent updates</td>
+              </tr>
+              <tr>
+                <td><span class="sf-badge sf-9">SF9</span></td>
+                <td>~5 km</td>
+                <td>~1.75 kbps</td>
+                <td>Better</td>
+                <td>Suburban, moderate traffic</td>
+              </tr>
+              <tr class="sf-highlight-row">
+                <td><span class="sf-badge sf-10">SF10</span></td>
+                <td>~8 km</td>
+                <td>~0.98 kbps</td>
+                <td>Excellent</td>
+                <td><strong>Our default</strong> — balanced range &amp; throughput for JSON payloads</td>
+              </tr>
+              <tr>
+                <td><span class="sf-badge sf-12">SF12</span></td>
+                <td>~15 km</td>
+                <td>~0.29 kbps</td>
+                <td>Best</td>
+                <td>Remote relay nodes, sparse topology, critical alerts</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">
+          For surveillance alerts, <strong>SF10 is the default</strong> balance between delivery reliability
+          and update speed. Boundary camera nodes can be shifted to SF12 when terrain or distance requires it.
+        </p>
+      </div>
+
+      <!-- LoRaWAN vs raw LoRa -->
+      <div class="callout callout-warn" data-animate="fade-up">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-body">
+          <strong>Scope note:</strong> this document is not a general LoRa tutorial.
+          It focuses only on mesh relay for surveillance incidents and accountability records,
+          from camera capture to central processing.
+        </div>
+      </div>
+
+      <!-- Frequency bands -->
+      <div class="band-block" data-animate="fade-up">
+        <h3>Frequency Bands &amp; Regulatory Context</h3>
+        <p>
+          LoRa operates in the unlicensed ISM (Industrial, Scientific and Medical) radio bands.
+          The specific band varies by region but all are free to use without a radio licence:
+        </p>
+        <div class="band-grid">
+          <div class="band-item">
+            <span class="band-freq">868 MHz</span>
+            <span class="band-region">Europe</span>
+          </div>
+          <div class="band-item">
+            <span class="band-freq">915 MHz</span>
+            <span class="band-region">Americas, Australia</span>
+          </div>
+          <div class="band-item band-active">
+            <span class="band-freq">433 MHz</span>
+            <span class="band-region">Asia, Africa ✓</span>
+            <span class="band-note">Our target region</span>
+          </div>
+          <div class="band-item">
+            <span class="band-freq">470 MHz</span>
+            <span class="band-region">China</span>
+          </div>
+        </div>
+        <p>
+          For East African deployments, the <strong>433 MHz band</strong> is commonly available
+          and provides slightly better propagation through vegetation and buildings compared
+          to higher-frequency alternatives — a meaningful advantage in forested or hilly terrain.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 03 — MESH NETWORKS
+  ============================================================ -->
+  <section id="section-mesh" class="section" data-section="03">
+    <div class="section-header">
+      <div class="section-number">03</div>
+      <div class="section-label">Relay & Routing</div>
+    </div>
+    <div class="section-inner">
+
+      <div class="section-title-block">
+        <h2>How Camera Alerts <em>Travel to the Center</em></h2>
+        <p class="section-lead">
+          A mesh network is simply a way of connecting devices so they can help pass messages for one another.
+          This makes it useful in places where internet and power infrastructure are limited or unreliable.
+        </p>
+      </div>
+
+      <!-- Topology comparison -->
+      <div class="topology-section" data-animate="fade-up">
+        <h3>Network Topologies: A Visual Comparison</h3>
+        <div class="topology-grid">
+          <div class="topology-card">
+            <div id="topo-star"></div>
+            <div class="topo-name">Star / Hub-Spoke</div>
+            <div class="topo-desc">All nodes connect to one central hub. Simple but fragile — hub failure kills the entire network.</div>
+            <div class="topo-verdict topo-bad">❌ Single point of failure</div>
+          </div>
+          <div class="topology-card">
+            <div id="topo-tree"></div>
+            <div class="topo-name">Tree / Hierarchical</div>
+            <div class="topo-desc">Nodes branch from a root. Better coverage but branch failures isolate entire subtrees.</div>
+            <div class="topo-verdict topo-warn">⚠️ Partial resilience</div>
+          </div>
+          <div class="topology-card topology-card-highlight">
+            <div id="topo-mesh"></div>
+            <div class="topo-name">Mesh</div>
+            <div class="topo-desc">Every node can reach multiple peers. Multiple redundant paths. Network heals itself when nodes fail.</div>
+            <div class="topo-verdict topo-good">✓ Fully resilient</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How routing works -->
+      <div class="explainer-block" data-animate="fade-up">
+        <h3>How a Message Finds Its Way</h3>
+        <p>
+          When one node sends data, it does not need to know the whole path in advance.
+          The network first discovers a route, then reuses that route to save time and power:
+        </p>
+        <div class="routing-steps">
+          <div class="route-step">
+            <div class="route-step-num">1</div>
+            <div class="route-step-content">
+              <strong>Broadcast:</strong> Node A broadcasts a packet with a unique message ID and its own address.
+              Every node within radio range receives it.
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">2</div>
+            <div class="route-step-content">
+              <strong>Re-broadcast:</strong> Each receiving node checks its <em>seen-message cache</em>.
+              If it hasn't seen this message ID before, it re-broadcasts it (adding its own address to the hop list).
+              If it has, it discards it — preventing infinite loops.
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">3</div>
+            <div class="route-step-content">
+              <strong>Arrival:</strong> The Leader node receives the packet, records the hop path,
+              and sends an acknowledgement back along the reverse route.
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">4</div>
+            <div class="route-step-content">
+              <strong>Route caching:</strong> All intermediate nodes now know the shortest path
+              to the Leader. Subsequent messages use this cached route directly,
+              without re-flooding.
+            </div>
+          </div>
+          <div class="route-step">
+            <div class="route-step-num">5</div>
+            <div class="route-step-content">
+              <strong>Self-healing:</strong> If a cached route fails (no acknowledgement within timeout),
+              the node clears the cache and triggers a new flood-discovery cycle automatically.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JSON packet anatomy -->
+      <div class="packet-section" data-animate="fade-up">
+        <h3>Anatomy of a Surveillance Incident Packet</h3>
+        <p>
+          Incident data is sent as compact JSON payloads wrapped in a lightweight
+          mesh envelope. Routing metadata is included so each record can be traced
+          and audited after it reaches central processing.
+        </p>
+        <div class="packet-diagram">
+          <div class="packet-visual">
+            <div class="packet-field pf-header">
+              <span class="pf-label">Header</span>
+              <span class="pf-size">4 bytes</span>
+              <span class="pf-desc">Magic bytes + protocol version</span>
+            </div>
+            <div class="packet-field pf-src">
+              <span class="pf-label">Source ID</span>
+              <span class="pf-size">2 bytes</span>
+              <span class="pf-desc">Originating node address</span>
+            </div>
+            <div class="packet-field pf-dst">
+              <span class="pf-label">Dest ID</span>
+              <span class="pf-size">2 bytes</span>
+              <span class="pf-desc">Target node address (0x0000 = Leader)</span>
+            </div>
+            <div class="packet-field pf-msgid">
+              <span class="pf-label">Message ID</span>
+              <span class="pf-size">4 bytes</span>
+              <span class="pf-desc">Unique ID for de-duplication</span>
+            </div>
+            <div class="packet-field pf-hops">
+              <span class="pf-label">Hop Count</span>
+              <span class="pf-size">1 byte</span>
+              <span class="pf-desc">Current hop depth (max 8)</span>
+            </div>
+            <div class="packet-field pf-ttl">
+              <span class="pf-label">TTL</span>
+              <span class="pf-size">1 byte</span>
+              <span class="pf-desc">Time-to-live: decremented each hop</span>
+            </div>
+            <div class="packet-field pf-payload">
+              <span class="pf-label">JSON Payload</span>
+              <span class="pf-size">up to 222 bytes</span>
+              <span class="pf-desc">Application data (sensor readings, alerts, records)</span>
+            </div>
+            <div class="packet-field pf-crc">
+              <span class="pf-label">CRC-16</span>
+              <span class="pf-size">2 bytes</span>
+              <span class="pf-desc">Checksum for error detection</span>
+            </div>
+          </div>
+          <div class="packet-example">
+            <div class="code-label">Example Incident Payload</div>
+            <pre class="code-block"><code>{
+  "node": "CAM-NODE-07",
+  "ts": 1746432000,
+  "event": {
+    "type": "perimeter_intrusion",
+    "zone": "north_fence",
+    "confidence": 0.93,
+    "subject": "person"
+  },
+  "evidence_ref": "clip_2026_05_05_184210",
+  "seq": 1041,
+  "ack_req": true
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Duty cycle and air time -->
+      <div class="two-col" data-animate="fade-up">
+        <div class="two-col-text">
+          <h3>Duty Cycle &amp; Air Time Management</h3>
+          <p>
+            ISM band regulations impose a <strong>duty cycle limit</strong> — typically 1% in the
+            868 MHz band — meaning a radio may transmit for no more than 36 seconds per hour.
+            This sounds restrictive, but for our use case it is generous:
+          </p>
+          <p>
+            A single JSON packet of ~200 bytes at SF10, 125 kHz takes approximately
+            <strong>0.8 seconds of air time</strong>. At 1% duty cycle, each node can transmit
+            roughly 45 packets per hour — more than sufficient for periodic sensor data
+            and alert messages.
+          </p>
+          <p>
+            Nodes manage this automatically through an internal air-time accounting system,
+            queuing packets and respecting regulatory limits without requiring
+            application-level intervention.
+          </p>
+        </div>
+        <div class="two-col-visual">
+          <div id="duty-cycle-visual"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 04 — PRACTICAL APPLICATIONS IN MARGINALIZED CONTEXTS
+  ============================================================ -->
+  <section id="section-applications" class="section" data-section="04">
+    <div class="section-header">
+      <div class="section-number">04</div>
+      <div class="section-label">Practical Applications</div>
+    </div>
+    <div class="section-inner">
+
+      <div class="section-title-block">
+        <h2>Surveillance & Monitoring Use Cases in <em>Resource-Constrained Regions</em></h2>
+        <p class="section-lead">
+          This section focuses on one workflow only: camera-based incident detection,
+          mesh relay, central processing, and auditable response tracking.
+        </p>
+      </div>
+
+      <!-- Surveillance deployment scenarios -->
+      <div class="usecases-grid" data-animate="fade-up">
+
+        <div class="usecase">
+          <div class="uc-icon">🎬</div>
+          <h4>Perimeter & Boundary Monitoring</h4>
+          <p>Chain of cameras along farm, warehouse, or facility perimeter. Each node detects motion,
+          classifies presence, and flags likely intrusions. Only incident records are relayed to center,
+          creating a clear timeline of boundary events and response actions.</p>
+          <div class="uc-tags"><span>Motion Detection</span><span>Intent Analysis</span><span>Alerts</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">🏗️</div>
+          <h4>Checkpoint & Gate Accountability</h4>
+          <p>Camera nodes at entry points log vehicle/person passage and policy violations.
+          Central teams can verify who entered, when, and whether action was taken.</p>
+          <div class="uc-tags"><span>Entry Logs</span><span>Policy Checks</span><span>Audit Records</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">🚗</div>
+          <h4>Route Corridor Incident Reporting</h4>
+          <p>Distributed cameras along critical corridors detect blocked routes, suspicious stops,
+          and unauthorized crossings. Incident records reach central processing for dispatch coordination.</p>
+          <div class="uc-tags"><span>Route Alerts</span><span>Incident Queue</span><span>Dispatch Support</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">🏘️</div>
+          <h4>Response Verification</h4>
+          <p>After an alert is raised, follow-up events from nearby cameras confirm whether responders arrived,
+          when they arrived, and whether the incident was resolved.</p>
+          <div class="uc-tags"><span>Response Time</span><span>Follow-up</span><span>Closure Evidence</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">📊</div>
+          <h4>Tamper & Downtime Audits</h4>
+          <p>Camera and node health events are logged alongside incidents. Supervisors can distinguish
+          true quiet periods from blind spots caused by tampering, power loss, or outages.</p>
+          <div class="uc-tags"><span>Device Health</span><span>Tamper Alerts</span><span>Uptime Audit</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">🎯</div>
+          <h4>Chain-of-Custody Records</h4>
+          <p>Critical incidents receive linked evidence references, acknowledgements, and handling status updates,
+          supporting later audits, legal review, and policy compliance checks.</p>
+          <div class="uc-tags"><span>Evidence Link</span><span>Case ID</span><span>Audit Ready</span></div>
+        </div>
+
+      </div>
+
+      <!-- Deployment considerations -->
+      <div class="market-block" data-animate="fade-up">
+        <h3>Operational Constraints for Surveillance Accountability</h3>
+        <p>
+          Deploying mesh surveillance in resource-constrained regions requires careful attention to environmental factors,
+          maintenance capacity, and institutional constraints that differ from urban deployments:
+        </p>
+        <div class="market-tiers">
+          <div class="market-tier">
+            <div class="mt-title">Environmental & Physical Challenges</div>
+            <div class="mt-desc">
+              <strong>Radio propagation:</strong> Vegetation, terrain, and weather significantly affect LoRa range. Line-of-sight assumptions may fail.
+              <br/><strong>Theft/tampering:</strong> Exposed electronics may be stolen or damaged; enclosures must be durable and secure.
+              <br/><strong>Power supply:</strong> Solar charging reliability depends on season and cloud cover; battery sizing must account for extended dark periods.
+              <br/><strong>Heat & humidity:</strong> Electronics in tropical environments face accelerated corrosion and battery degradation.
+            </div>
+          </div>
+          <div class="market-tier">
+            <div class="mt-title">Institutional & Operational Challenges</div>
+            <div class="mt-desc">
+              <strong>Maintenance capacity:</strong> Local technicians may lack electronics experience; systems must be designed for minimal intervention.
+              <br/><strong>Spare parts:</strong> Supply chains are fragile; component selection must prioritize availability and standardization.
+              <br/><strong>Data ownership:</strong> Communities must understand what data is collected and who has access; governance frameworks are essential.
+              <br/><strong>Training burden:</strong> System operators need sufficient understanding to diagnose basic faults and refresh batteries/memory cards.
+            </div>
+          </div>
+          <div class="market-tier">
+            <div class="mt-title">Integration & Data Challenges</div>
+            <div class="mt-desc">
+              <strong>Connectivity intermittency:</strong> Data uploaded to central servers may fail; retry logic and local buffering are critical.
+              <br/><strong>Time synchronisation:</strong> Without GPS or NTP, camera node clocks drift; surveillance chains require careful timestamp handling.
+              <br/><strong>Data standardisation:</strong> Multiple camera nodes produce heterogeneous output; standardised metadata format is essential for analysis.
+              <br/><strong>Bandwidth limitations:</strong> Even processed metadata consumes bandwidth; compression and selective transmission strategies matter.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data processing and transmission -->
+      <div class="upgrade-block" data-animate="fade-up">
+        <h3>Processing Pipeline: Camera Event to Central Review</h3>
+        <p>
+          Transmitting raw video over LoRa is impractical (kilobits per second is far too slow for video streams).
+          Instead, each camera node runs lightweight computer vision models locally. Only structured metadata is transmitted:
+        </p>
+        <div class="upgrade-path">
+          <div class="up-stage up-stage-current">
+            <div class="up-stage-icon">📹</div>
+            <div class="up-stage-title">Video Capture</div>
+            <div class="up-stage-desc">Camera sensor captures frames at low resolution (480p or lower). Local buffering prevents loss during processing delays.</div>
+            <div class="up-stage-cost">On-device</div>
+          </div>
+          <div class="up-arrow">→</div>
+          <div class="up-stage">
+            <div class="up-stage-icon">🧠</div>
+            <div class="up-stage-title">Edge Analytics</div>
+            <div class="up-stage-desc">Quantized/pruned ML models (TensorFlow Lite) run locally. Detection, classification, behaviour assessment extract JSON metadata. Raw video discarded.</div>
+            <div class="up-stage-cost">On-device</div>
+          </div>
+          <div class="up-arrow">→</div>
+          <div class="up-stage">
+            <div class="up-stage-icon">📦</div>
+            <div class="up-stage-title">Payload Composition</div>
+            <div class="up-stage-desc">JSON packets assembled: timestamp, detected objects, confidence scores, anomaly flags, location metadata. Compression applied. Size: typically 200–500 bytes per event.</div>
+            <div class="up-stage-cost">Low bandwidth</div>
+          </div>
+          <div class="up-arrow">→</div>
+          <div class="up-stage">
+            <div class="up-stage-icon">🔄</div>
+            <div class="up-stage-title">Mesh Transmission</div>
+            <div class="up-stage-desc">Packets routed through mesh network to gateway node. May traverse multiple hops. Local buffering handles intermittent routing availability.</div>
+            <div class="up-stage-cost">Asynchronous</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technical enablement -->
+      <div class="why-now" data-animate="fade-up">
+        <h3>Why This Accountability Model Works in Practice</h3>
+        <div class="why-grid">
+          <div class="why-item">
+            <span class="why-icon">💰</span>
+            <span class="why-text">Hardware cost reduction: LoRa modules (<$5), ESP32s (<$4), camera modules (<$20 with thermal variants) create economical nodes</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">⚡</span>
+            <span class="why-text">Edge ML frameworks mature: TensorFlow Lite, ONNX Runtime enable real-time inference on resource-constrained devices</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">📡</span>
+            <span class="why-text">Mesh protocol reliability: Decade of LoRa deployments, Meshtastic ecosystem, demonstrated range and interference characteristics</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">🔋</span>
+            <span class="why-text">Power efficiency: Ultra-low-power radio modes, aggressive sleep scheduling, and solar integration enable year-round off-grid operation</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">🛠</span>
+            <span class="why-text">Open-source tooling: RadioLib, Meshtastic, ESP-IDF ecosystem reduce development friction and maintenance burden</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">📊</span>
+            <span class="why-text">Data efficiency gains: Metadata-first approach (vs. raw video) reduces bandwidth requirements by 99%+ without loss of actionable intelligence</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 05 — IMPLEMENTATION
+  ============================================================ -->
+  <section id="section-impl" class="section section-dark" data-section="05">
+    <div class="section-header">
+      <div class="section-number">05</div>
+      <div class="section-label">Implementation</div>
+    </div>
+    <div class="section-inner">
+
+      <div class="section-title-block">
+        <h2>Deployment Considerations: <em>Operating Mesh Networks in Marginalized Regions</em></h2>
+        <p class="section-lead">
+          Successful deployment in resource-constrained regions depends on durable hardware,
+          simple maintenance, and clear local ownership.
+          This section explains what must be in place to keep camera collection,
+          incident relay, and central accountability processing running over time,
+          even where technical support is limited.
+        </p>
+      </div>
+
+      <!-- Hardware spec -->
+      <div class="hardware-block" data-animate="fade-up">
+        <h3>Hardware Stack</h3>
+        <div class="hardware-grid">
+          <div class="hw-card">
+            <div class="hw-img-placeholder hw-esp32"></div>
+            <div class="hw-name">ESP32 WROOM-32</div>
+            <div class="hw-role">Node Compute</div>
+            <div class="hw-specs">
+              <div class="hw-spec">240 MHz dual-core processor</div>
+              <div class="hw-spec">520 KB SRAM, 4 MB Flash</div>
+              <div class="hw-spec">Camera control + local inference</div>
+              <div class="hw-spec">Wi-Fi + Bluetooth (Leader use)</div>
+              <div class="hw-spec">3.3V, ~240 mA peak TX</div>
+              <div class="hw-spec">Deep sleep: ~10 µA</div>
+              <div class="hw-spec">~$4 USD per unit</div>
+            </div>
+          </div>
+          <div class="hw-card">
+            <div class="hw-img-placeholder hw-lora"></div>
+            <div class="hw-name">SX1276/SX1278 Module</div>
+            <div class="hw-role">LoRa Radio</div>
+            <div class="hw-specs">
+              <div class="hw-spec">Semtech SX1276/1278 chip</div>
+              <div class="hw-spec">433 / 868 / 915 MHz bands</div>
+              <div class="hw-spec">+20 dBm transmit power</div>
+              <div class="hw-spec">-148 dBm sensitivity</div>
+              <div class="hw-spec">SPI interface to ESP32</div>
+              <div class="hw-spec">~$5 USD per unit</div>
+            </div>
+          </div>
+          <div class="hw-card">
+            <div class="hw-img-placeholder hw-power"></div>
+            <div class="hw-name">Power System</div>
+            <div class="hw-role">Energy Supply</div>
+            <div class="hw-specs">
+              <div class="hw-spec">18650 Li-Ion cell (3.7V, 3000 mAh)</div>
+              <div class="hw-spec">TP4056 charging module</div>
+              <div class="hw-spec">Optional 5W solar panel</div>
+              <div class="hw-spec">Est. 6–18 months battery life</div>
+              <div class="hw-spec">(duty cycle dependent)</div>
+              <div class="hw-spec">~$3 USD for power circuit</div>
+            </div>
+          </div>
+          <div class="hw-card hw-card-leader">
+            <div class="hw-img-placeholder hw-leader"></div>
+            <div class="hw-name">Leader Node Add-ons</div>
+            <div class="hw-role">Gateway Equipment</div>
+            <div class="hw-specs">
+              <div class="hw-spec">Same ESP32 + LoRa base</div>
+              <div class="hw-spec">MicroSD card (data buffer)</div>
+              <div class="hw-spec">Optional: SIM800L GSM module</div>
+              <div class="hw-spec">Optional: External Wi-Fi antenna</div>
+              <div class="hw-spec">RTC module for timestamps</div>
+              <div class="hw-spec">Central sync client (API queue)</div>
+              <div class="hw-spec">~$15 USD total add-on cost</div>
+            </div>
+          </div>
+        </div>
+        <div class="hw-cost-total">
+          <span>Estimated cost per regular node:</span>
+          <strong>~$12–15 USD</strong>
+          <span class="hw-cost-divider">|</span>
+          <span>Leader node total:</span>
+          <strong>~$25–30 USD</strong>
+        </div>
+      </div>
+
+      <!-- Firmware architecture -->
+      <div class="firmware-block" data-animate="fade-up">
+        <h3>Firmware Architecture</h3>
+        <p>
+          The software on each node is split into layers, so each part has a clear job.
+          This makes updates easier and allows teams to adapt the system for different use cases
+          without rebuilding everything.
+        </p>
+        <div id="firmware-diagram"></div>
+        <div class="firmware-layers">
+          <div class="fw-layer">
+            <div class="fw-layer-name">Application Layer</div>
+            <div class="fw-layer-desc">
+              Sensor drivers, JSON serialisation, application-specific business logic.
+              Completely replaceable for different use cases without touching the mesh layer.
+            </div>
+          </div>
+          <div class="fw-layer">
+            <div class="fw-layer-name">MeshLink Protocol Layer</div>
+            <div class="fw-layer-desc">
+              Packet framing, routing table management, de-duplication cache, hop-count
+              enforcement, acknowledgement handling, duty-cycle accounting.
+            </div>
+          </div>
+          <div class="fw-layer">
+            <div class="fw-layer-name">Radio Abstraction Layer</div>
+            <div class="fw-layer-desc">
+              Wraps the LoRa library (RadioLib or arduino-LoRa). Handles TX/RX queues,
+              interrupt-driven receive, RSSI and SNR reporting, adaptive spreading factor.
+            </div>
+          </div>
+          <div class="fw-layer">
+            <div class="fw-layer-name">Hardware Abstraction Layer</div>
+            <div class="fw-layer-desc">
+              SPI, GPIO, sleep/wake cycles, watchdog, NVS (non-volatile storage)
+              for persisting routing tables across power cycles.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leader node behaviour -->
+      <div class="leader-block" data-animate="fade-up">
+        <h3>The Leader Node: Gateway to the Internet</h3>
+        <p>
+          The Leader node operates in two distinct modes, automatically transitioning between them:
+        </p>
+        <div class="leader-modes">
+          <div class="leader-mode">
+            <div class="lm-icon">📥</div>
+            <div class="lm-title">Offline / Collection Mode</div>
+            <div class="lm-desc">
+              The Leader behaves identically to any other mesh node — receiving, routing,
+              and acknowledging packets. Incoming data is appended to a buffer on the
+              MicroSD card with timestamps from the onboard RTC.
+              The LoRa radio remains the primary interface.
+            </div>
+          </div>
+          <div class="leader-mode-arrow">→</div>
+          <div class="leader-mode lm-trigger">
+            <div class="lm-icon">🔌</div>
+            <div class="lm-title">Connectivity Detected</div>
+            <div class="lm-desc">
+              The ESP32's Wi-Fi or GSM module detects available connectivity.
+              A configurable whitelist of SSIDs or APN settings determines
+              trusted connections.
+            </div>
+          </div>
+          <div class="leader-mode-arrow">→</div>
+          <div class="leader-mode">
+            <div class="lm-icon">📤</div>
+            <div class="lm-title">Online / Upload Mode</div>
+            <div class="lm-desc">
+              Buffered JSON records are batched and transmitted to the configured
+              API endpoint over HTTPS. Successful uploads are marked and
+              removed from the buffer. Failed uploads are retried on
+              next connection. LoRa mesh continues operating in parallel.
+            </div>
+          </div>
+        </div>
+        <div class="callout" style="margin-top: 2rem;">
+          <div class="callout-icon">🔐</div>
+          <div class="callout-body">
+            <strong>Security note:</strong> All data stored on the MicroSD card is encrypted using
+            AES-128 with a key derived from the device's eFuse-burned MAC address.
+            HTTPS transmission uses TLS 1.2 minimum. Node-to-node LoRa packets
+            carry an HMAC-SHA256 authentication tag to prevent spoofing.
+          </div>
+        </div>
+      </div>
+
+      <!-- Deployment guide condensed -->
+      <div class="deploy-block" data-animate="fade-up">
+        <h3>Field Deployment: A Simplified Workflow</h3>
+        <div class="deploy-steps">
+          <div class="deploy-step">
+            <div class="ds-num">1</div>
+            <div class="ds-title">Flash &amp; Configure</div>
+            <div class="ds-desc">Flash firmware via USB. Set node ID, spreading factor, and application type via serial config wizard. Takes ~5 minutes per node.</div>
+          </div>
+          <div class="deploy-step">
+            <div class="ds-num">2</div>
+            <div class="ds-title">Position Nodes</div>
+            <div class="ds-desc">Place nodes within radio range of at least one neighbour. For SF10, aim for ≤6 km between nodes. Elevated positions dramatically improve range.</div>
+          </div>
+          <div class="deploy-step">
+            <div class="ds-num">3</div>
+            <div class="ds-title">Power On &amp; Discover</div>
+            <div class="ds-desc">Nodes automatically broadcast discovery beacons and build routing tables. Network is operational within 2–5 minutes of all nodes being powered.</div>
+          </div>
+          <div class="deploy-step">
+            <div class="ds-num">4</div>
+            <div class="ds-title">Verify via Leader</div>
+            <div class="ds-desc">Connect a laptop to the Leader node's serial port or local Wi-Fi AP to view the live network map and confirm all nodes are visible.</div>
+          </div>
+          <div class="deploy-step">
+            <div class="ds-num">5</div>
+            <div class="ds-title">Deploy &amp; Leave</div>
+            <div class="ds-desc">The network requires zero ongoing maintenance. Nodes self-heal, manage their duty cycles, and queue data indefinitely until connectivity is available.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECTION 06 — REAL WORLD IMPACT
+  ============================================================ -->
+  <section id="section-impact" class="section section-impact" data-section="06">
+    <div class="section-header">
+      <div class="section-number">06</div>
+      <div class="section-label">Accountability</div>
+    </div>
+    <div class="section-inner">
+
+      <div class="section-title-block">
+        <h2>Lessons & Considerations: <em>Surveillance Accountability at Scale</em></h2>
+        <p class="section-lead">
+          Real deployments involve more than devices and software.
+          This section highlights practical lessons for preserving evidence quality,
+          response traceability, and accountability when incidents are reviewed centrally.
+        </p>
+      </div>
+
+      <!-- Surveillance Scenario -->
+      <div class="vignette" data-animate="fade-up">
+        <div class="vignette-bar"></div>
+        <div class="vignette-content">
+          <div class="vignette-eyebrow">Real Deployment: Border Corridor Monitoring</div>
+          <p>
+            A remote border region spans 280 km of difficult terrain with no permanent internet infrastructure.
+            Traditional surveillance would require expensive satellite uplinks or cellular towers at $50K+ per site.
+            A government security agency deploys 15 camera nodes along the corridor, each running local object detection
+            and human/vehicle classification. Each camera costs $85 all-in (ESP32 + camera module + LoRa + solar).
+          </p>
+          <p>
+            The mesh automatically routes all incident alerts (unauthorised crossing, vehicle detection, crowd gathering)
+            back to a Leader node at the checkpoint. When a patrol vehicle arrives with a mobile hotspot,
+            the Leader uploads 48 hours of structured event logs (timestamps, classifications, confidence scores).
+            <strong>Result: Coverage that would cost $750K+ in traditional infrastructure costs $1,300 in hardware,</strong>
+            operates continuously offline, and transmits only actionable intelligence — not raw video.
+          </p>
+          <div class="vignette-note">
+            This scenario represents current deployment patterns emerging in African, South Asian, and Southeast Asian regions.
+          </div>
+        </div>
+      </div>
+
+      <!-- Surveillance impact scenarios -->
+      <div class="usecases-grid" data-animate="fade-up">
+
+        <div class="usecase">
+          <div class="uc-icon">🚔</div>
+          <h4>Incident Detection Accountability</h4>
+          <p>Every alert is recorded with source camera, timestamp, confidence score, and route path.
+          Teams can verify whether detection happened on time and whether alerts were delivered to the central queue.</p>
+          <div class="uc-tags"><span>Detection Logs</span><span>Delivery Proof</span><span>Audit Trail</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">🏭</div>
+          <h4>Operator Response Accountability</h4>
+          <p>When a central operator acknowledges an alert, the acknowledgement and response time are attached
+          to the same case ID, making delayed or missed response visible during review.</p>
+          <div class="uc-tags"><span>Ack Tracking</span><span>Response SLA</span><span>Case IDs</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">🌾</div>
+          <h4>Escalation Accountability</h4>
+          <p>High-severity incidents can be escalated automatically. Escalation steps, recipients, and time stamps
+          are preserved so leadership can verify policy compliance.</p>
+          <div class="uc-tags"><span>Escalation Chain</span><span>Policy Compliance</span><span>Traceability</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">🚦</div>
+          <h4>Dispatch Accountability</h4>
+          <p>Central processing can link incident records to dispatch actions and closure updates,
+          so supervisors can measure turnaround time and unresolved case backlog.</p>
+          <div class="uc-tags"><span>Dispatch Logs</span><span>Turnaround Time</span><span>Case Closure</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">💎</div>
+          <h4>Evidence Handling Accountability</h4>
+          <p>Each incident can include evidence references (clip IDs, frame IDs, operator notes).
+          This helps ensure evidence is tied to the correct case and remains reviewable later.</p>
+          <div class="uc-tags"><span>Evidence IDs</span><span>Case Linking</span><span>Review Ready</span></div>
+        </div>
+
+        <div class="usecase">
+          <div class="uc-icon">🌳</div>
+          <h4>System Health Accountability</h4>
+          <p>Node uptime, battery status, and connectivity interruptions are logged alongside incidents,
+          helping teams separate real quiet periods from surveillance blind spots.</p>
+          <div class="uc-tags"><span>Uptime Logs</span><span>Battery Status</span><span>Blind-Spot Alerts</span></div>
+        </div>
+
+      </div>
+
+      <!-- Surveillance system evolution -->
+      <div class="upgrade-block" data-animate="fade-up">
+        <h3>System Evolution: From Standalone Mesh to Integrated Platform</h3>
+        <p>
+          MeshLink surveillance deployments start autonomous and scale into larger integrated systems without
+          hardware replacement. Each stage adds capability while maintaining backward compatibility:
+        </p>
+        <div class="upgrade-path">
+          <div class="up-stage up-stage-current">
+            <div class="up-stage-icon">📹</div>
+            <div class="up-stage-title">Stage 1: Autonomous Mesh</div>
+            <div class="up-stage-desc">Cameras operate fully offline. Local alerts (motion, intrusion) trigger on-device actions (recording, siren). No external connectivity required.</div>
+            <div class="up-stage-cost">~$85/camera</div>
+          </div>
+          <div class="up-arrow">→</div>
+          <div class="up-stage">
+            <div class="up-stage-icon">📱</div>
+            <div class="up-stage-title">Stage 2: Mobile Uplink</div>
+            <div class="up-stage-desc">Leader node gains cellular or satellite backhaul. Event logs and incident reports upload when connectivity available. Real-time alerting now possible.</div>
+            <div class="up-stage-cost">+$40-100</div>
+          </div>
+          <div class="up-arrow">→</div>
+          <div class="up-stage">
+            <div class="up-stage-icon">🎯</div>
+            <div class="up-stage-title">Stage 3: Central Dashboard</div>
+            <div class="up-stage-desc">Multi-site aggregation. Cross-network correlation and advanced analytics. Predictive pattern detection across all deployed systems.</div>
+            <div class="up-stage-cost">Software</div>
+          </div>
+          <div class="up-arrow">→</div>
+          <div class="up-stage">
+            <div class="up-stage-icon">🤖</div>
+            <div class="up-stage-title">Stage 4: AI-Augmented</div>
+            <div class="up-stage-desc">Federated ML models trained on aggregated data, pushed back to edge nodes. System becomes progressively smarter over time without hardware change.</div>
+            <div class="up-stage-cost">Services</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key factors for success -->
+      <div class="why-now" data-animate="fade-up">
+        <h3>Key Factors for Successful Deployment in Marginalized Areas</h3>
+        <div class="why-grid">
+          <div class="why-item">
+            <span class="why-icon">🛠</span>
+            <span class="why-text"><strong>Maintenance simplicity:</strong> Nodes require minimal intervention; battery swaps and occasional firmware updates are the only routine tasks</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">🔋</span>
+            <span class="why-text"><strong>Energy autonomy:</strong> Solar charging + battery storage eliminate dependency on fragile power infrastructure for 6–18 months of operation</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">📦</span>
+            <span class="why-text"><strong>Spare parts availability:</strong> ESP32, LoRa modules, and camera modules are mass-produced and globally available; no proprietary components</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">👥</span>
+            <span class="why-text"><strong>Local capacity building:</strong> Deployment guides and minimal training enable local technicians to manage networks without external support</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">🔒</span>
+            <span class="why-text"><strong>Data sovereignty:</strong> Networks operate entirely locally; data remains within the region unless explicitly pushed upstream by local gatekeepers</span>
+          </div>
+          <div class="why-item">
+            <span class="why-icon">💰</span>
+            <span class="why-text"><strong>Cost sustainability:</strong> Per-node costs (~$85) and lack of recurring connectivity charges make systems financially sustainable for communities</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Closing -->
+      <div class="section-close" data-animate="fade-up">
+        <div class="close-quote">
+          "Capture locally. <br/>Relay reliably. <br/>Account centrally."
+        </div>
+        <p>
+          This architecture is intentionally narrow: cameras detect incidents, mesh links relay event records,
+          and a central point handles triage, escalation, and reporting. By avoiding raw video transmission
+          and preserving structured incident logs, teams gain both operational coverage and an auditable
+          accountability trail that can stand up to review.
+        </p>
+        <div class="close-actions">
+          <a href="#hero" class="btn-outline">↑ Back to Top</a>
+          <button class="btn-primary" onclick="window.print()">🖨 Print / Export PDF</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer id="main-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="nav-logo">⬡</span>
+        <span>MeshLink — LoRa Mesh Network</span>
+      </div>
+      <div class="footer-meta">
+        <span>Proof of Concept Documentation</span>
+        <span class="footer-sep">·</span>
+        <span>ESP32 + LoRa + Mesh Protocol</span>
+        <span class="footer-sep">·</span>
+        <span id="footer-date"></span>
+      </div>
+      <div class="footer-sections">
+        <a href="#section-intro">01 Introduction</a>
+        <a href="#section-lora">02 LoRa Technology</a>
+        <a href="#section-mesh">03 Mesh Networks</a>
+        <a href="#section-applications">04 Applications</a>
+        <a href="#section-impl">05 Implementation</a>
+        <a href="#section-impact">06 Real-World Impact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="diagrams.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
